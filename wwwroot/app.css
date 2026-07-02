@@ -1,0 +1,53 @@
+:root {
+    --azul-oscuro: #14274e;
+    --azul-medio: #2c4a7c;
+    --azul-claro: #3a6ea5;
+}
+
+html, body {
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background-color: #f4f6fa;
+    color: #1f2937;
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--azul-claro);
+    --bs-btn-border-color: var(--azul-claro);
+    --bs-btn-hover-bg: var(--azul-medio);
+    --bs-btn-hover-border-color: var(--azul-medio);
+    --bs-btn-active-bg: var(--azul-oscuro);
+    --bs-btn-active-border-color: var(--azul-oscuro);
+}
+
+a { color: var(--azul-medio); }
+
+.card {
+    border: 1px solid #e5e9f2;
+    border-radius: .5rem;
+}
+
+/* Tarjetas del dashboard */
+.stat-card {
+    border-left: 4px solid var(--azul-claro);
+    border-radius: .5rem;
+}
+.stat-card .stat-icon {
+    font-size: 2.4rem;
+    color: var(--azul-medio);
+}
+
+/* Login */
+.login-bg {
+    background: linear-gradient(135deg, #0f1c3f 0%, #1d3a6b 100%);
+}
+.login-card {
+    border: none;
+    border-radius: .8rem;
+    box-shadow: 0 10px 40px rgba(0,0,0,.35);
+}
+
+h1:focus { outline: none; }
+
+#blazor-error-ui { background: lightyellow; }
+
+.table th { color: #475569; }

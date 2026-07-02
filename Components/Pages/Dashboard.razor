@@ -1,0 +1,165 @@
+@page "/"
+@rendermode InteractiveServer
+@attribute [Authorize]
+@inject AppDbContext Db
+@inject NavigationManager Nav
+
+<PageTitle>Dashboard — Comercio</PageTitle>
+
+<h1 class="h3 mb-4"><i class="bi bi-speedometer2 me-2"></i>Dashboard</h1>
+
+@if (loading)
+{
+    <div class="text-center py-5 text-muted">
+        <div class="spinner-border" role="status"></div>
+        <div class="mt-2">Cargando datos…</div>
+    </div>
+}
+else
+{
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+            <div class="card stat-card h-100 shadow-sm">
+                <div class="card-body d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <div class="text-muted text-uppercase small fw-semibold">Productos en stock</div>
+                        <div class="display-6 fw-bold">@StockTotal</div>
+                        <div class="small text-secondary">@ProductosActivos productos distintos</div>
+                    </div>
+                    <i class="bi bi-boxes stat-icon"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card stat-card h-100 shadow-sm">
+                <div class="card-body d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <div class="text-muted text-uppercase small fw-semibold">Ventas realizadas</div>
+                        <div class="display-6 fw-bold">@VentasCount</div>
+                        <div class="small text-secondary">@TotalVentas.ToString("C")</div>
+                    </div>
+                    <i class="bi bi-cart-check stat-icon"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card stat-card h-100 shadow-sm">
+                <div class="card-body d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <div class="text-muted text-uppercase small fw-semibold">Cantidad de clientes</div>
+                        <div class="display-6 fw-bold">@ClientesCount</div>
+                        <div class="small text-secondary">@Categorias categorías</div>
+                    </div>
+                    <i class="bi bi-people stat-icon"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-12 col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold"><i class="bi bi-clock-history me-1"></i>Últimas ventas</span>
+                    <a href="/inventario/item2" class="btn btn-sm btn-outline-primary">Ver inventario</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Número</th>
+                                <th>Cliente</th>
+                                <th class="text-end">Total</th>
+                                <th class="text-center">Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var v in UltimasVentas)
+                            {
+                                <tr>
+                                    <td>@v.Fecha.ToString("dd/MM/yyyy")</td>
+                                    <td><span class="badge bg-secondary">@v.Numero</span></td>
+                                    <td>@(v.Cliente is null ? "Consumidor final" : $"{v.Cliente.Nombre} {v.Cliente.Apellido}")</td>
+                                    <td class="text-end">@v.Total.ToString("C")</td>
+                                    <td class="text-center"><span class="badge bg-success">@v.Estado</span></td>
+                                </tr>
+                            }
+                            @if (UltimasVentas.Count == 0)
+                            {
+                                <tr><td colspan="5" class="text-center text-muted py-3">No hay ventas registradas.</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header fw-semibold"><i class="bi bi-exclamation-triangle me-1"></i>Productos con bajo stock</div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Producto</th>
+                                <th class="text-end">Stock</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var p in BajoStock)
+                            {
+                                <tr class="@(p.Stock < 10 ? "table-warning" : "")">
+                                    <td>@p.Nombre <br /><small class="text-muted">@p.Codigo</small></td>
+                                    <td class="text-end">@p.Stock</td>
+                                </tr>
+                            }
+                            @if (BajoStock.Count == 0)
+                            {
+                                <tr><td colspan="2" class="text-center text-muted py-3">Stock suficiente en todos los productos.</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private bool loading = true;
+
+    private int StockTotal = 0;
+    private int ProductosActivos = 0;
+    private int VentasCount = 0;
+    private decimal TotalVentas = 0;
+    private int ClientesCount = 0;
+    private int Categorias = 0;
+
+    private List<Venta> UltimasVentas = new();
+    private List<Producto> BajoStock = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        StockTotal = await Db.Productos.SumAsync(p => p.Stock);
+        ProductosActivos = await Db.Productos.CountAsync();
+        VentasCount = await Db.Ventas.CountAsync();
+        TotalVentas = await Db.Ventas.SumAsync(v => v.Total);
+        ClientesCount = await Db.Clientes.CountAsync();
+        Categorias = await Db.CategoriasProducto.CountAsync();
+
+        UltimasVentas = await Db.Ventas
+            .Include(v => v.Cliente)
+            .OrderByDescending(v => v.Fecha)
+            .Take(6)
+            .ToListAsync();
+
+        BajoStock = await Db.Productos
+            .Where(p => p.Stock < 20)
+            .OrderBy(p => p.Stock)
+            .Take(6)
+            .ToListAsync();
+
+        loading = false;
+    }
+}

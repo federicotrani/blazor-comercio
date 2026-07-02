@@ -1,0 +1,75 @@
+@page "/administracion/productos"
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Administrador")]
+@inject AppDbContext Db
+
+<PageTitle>Productos — Comercio</PageTitle>
+
+<h1 class="h3 mb-4"><i class="bi bi-box-seam me-2"></i>Productos</h1>
+
+@if (loading)
+{
+    <div class="text-center py-5 text-muted">
+        <div class="spinner-border" role="status"></div>
+        <div class="mt-2">Cargando productos…</div>
+    </div>
+}
+else
+{
+    <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span class="fw-semibold"><i class="bi bi-list-ul me-1"></i>Listado de productos</span>
+            <span class="badge bg-secondary">@Lista.Count productos</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Código</th>
+                        <th>Nombre</th>
+                        <th>Categoría</th>
+                        <th class="text-end">Precio</th>
+                        <th class="text-end">Stock</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Lista)
+                    {
+                        <tr class="@(p.Stock < 10 ? "table-warning" : "")">
+                            <td><span class="badge bg-secondary">@p.Codigo</span></td>
+                            <td>@p.Nombre</td>
+                            <td>@(p.Categoria?.Nombre ?? "—")</td>
+                            <td class="text-end">@p.Precio.ToString("C")</td>
+                            <td class="text-end">
+                                @p.Stock
+                                @if (p.Stock < 10)
+                                {
+                                    <span class="badge bg-danger ms-1">Bajo</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    @if (Lista.Count == 0)
+                    {
+                        <tr><td colspan="5" class="text-center text-muted py-3">No hay productos registrados.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@code {
+    private bool loading = true;
+    private List<Producto> Lista = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        Lista = await Db.Productos
+            .Include(p => p.Categoria)
+            .OrderBy(p => p.Nombre)
+            .ToListAsync();
+
+        loading = false;
+    }
+}

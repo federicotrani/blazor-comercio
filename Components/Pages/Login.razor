@@ -1,0 +1,60 @@
+@page "/login"
+@using Microsoft.AspNetCore.Components.Authorization
+@inject NavigationManager Nav
+@layout LoginLayout
+
+<PageTitle>Iniciar sesión — Comercio</PageTitle>
+
+<div class="d-flex align-items-center justify-content-center min-vh-100 login-bg">
+    <div class="card shadow-lg login-card" style="max-width: 380px; width: 100%;">
+        <div class="card-body p-4">
+            <div class="text-center mb-3">
+                <i class="bi bi-bag-check-fill" style="font-size: 2.6rem; color: var(--azul-oscuro);"></i>
+                <h4 class="mt-2 mb-0 fw-bold">Comercio</h4>
+                <small class="text-muted">Sistema de gestión</small>
+            </div>
+
+            @if (ShowError)
+            {
+                <div class="alert alert-danger py-2 small">
+                    <i class="bi bi-exclamation-circle me-1"></i> Usuario o contraseña incorrectos.
+                </div>
+            }
+
+            <form method="post" action="/account/login">
+                <AntiforgeryToken />
+                <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+                <div class="mb-3">
+                    <label class="form-label">Usuario</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-person"></i></span>
+                        <input type="text" name="username" class="form-control" required autofocus />
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Contraseña</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                        <input type="password" name="password" class="form-control" required />
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Ingresar
+                </button>
+            </form>
+
+            <hr class="my-3" />
+            <div class="small text-muted text-center">
+                <div>admin / admin123</div>
+                <div>vendedor / vendedor123</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromQuery] public string? ReturnUrl { get; set; }
+    [SupplyParameterFromQuery(Name = "error")] public string? Error { get; set; }
+
+    private bool ShowError => !string.IsNullOrEmpty(Error);
+}

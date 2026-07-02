@@ -1,0 +1,65 @@
+@page "/administracion/categorias"
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Administrador")]
+@inject AppDbContext Db
+
+<PageTitle>Categorías — Comercio</PageTitle>
+
+<h1 class="h3 mb-4"><i class="bi bi-tags me-2"></i>Categorías</h1>
+
+@if (loading)
+{
+    <div class="text-center py-5 text-muted">
+        <div class="spinner-border" role="status"></div>
+        <div class="mt-2">Cargando categorías…</div>
+    </div>
+}
+else
+{
+    <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span class="fw-semibold"><i class="bi bi-list-ul me-1"></i>Listado de categorías</span>
+            <span class="badge bg-secondary">@Lista.Count categorías</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Descripción</th>
+                        <th class="text-end">Productos</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Lista)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@c.Nombre</td>
+                            <td class="text-muted">@(c.Descripcion ?? "—")</td>
+                            <td class="text-end">@c.Productos.Count</td>
+                        </tr>
+                    }
+                    @if (Lista.Count == 0)
+                    {
+                        <tr><td colspan="3" class="text-center text-muted py-3">No hay categorías registradas.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@code {
+    private bool loading = true;
+    private List<CategoriaProducto> Lista = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        Lista = await Db.CategoriasProducto
+            .Include(c => c.Productos)
+            .OrderBy(c => c.Nombre)
+            .ToListAsync();
+
+        loading = false;
+    }
+}

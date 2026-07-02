@@ -1,0 +1,29 @@
+.topbar {
+    background-color: var(--azul-oscuro, #14274e);
+    min-height: 56px;
+}
+
+.topbar .navbar-brand { letter-spacing: 1px; }
+.topbar .nav-link { color: rgba(255,255,255,.85); }
+.topbar .nav-link:hover { color: #fff; }
+.topbar .dropdown-menu { font-size: .95rem; }
+
+#blazor-error-ui {
+    color-scheme: light only;
+    background: lightyellow;
+    bottom: 0;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, .2);
+    box-sizing: border-box;
+    display: none;
+    left: 0;
+    padding: .6rem 1.25rem .7rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+#blazor-error-ui .dismiss {
+    cursor: pointer;
+    position: absolute;
+    right: .75rem;
+    top: .5rem;
+}
